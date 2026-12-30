@@ -2,7 +2,7 @@
 
 ## External configuration
 
-The service key, expected DNS server array, and required corporate match domains are supplied through a private property list. The public example uses documentation-only values. This keeps site details out of source, scripts, and tracked configuration.
+The service key, expected DNS server array, and required match domains are supplied through a private property list. The public example uses documentation-only values. This keeps site details out of source, scripts, and tracked configuration.
 
 ## Exact server matching
 

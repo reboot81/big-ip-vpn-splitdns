@@ -1,5 +1,5 @@
 # Status
 
-Implementation and unit tests are present. `swift test` passed all five tests. `swift build -c release`, plist validation, shell syntax checks, and configuration validation passed. A one-shot dry run using a Git-ignored configuration with the supplied environment values exited successfully with SystemConfiguration access. The daemon was installed and activated in one environment. Its active VPN DNS entry lacked the configured required corporate domain, so reconciliation safely left it unchanged.
+Implementation and unit tests are present. `swift build -c release`, plist validation, shell syntax checks, and private configuration validation passed. The daemon was installed and activated in one environment. After the private expected match domain was updated to reflect the active VPN entry, it removed the empty match domain while preserving the other values. A packet capture confirmed that new public and local DNS questions reached the local DNS server; local name resolution and the VPN route also remained functional.
 
-Outstanding integration checks require an authorized BIG-IP connection: reconnect behavior, corporate and local resolution, public queries reaching local DNS, unchanged routing, disconnect behavior, and installer lifecycle.
+Outstanding integration checks require an authorized BIG-IP connection: automatic correction after a fresh reconnect, disconnect behavior, and full installer/uninstaller lifecycle. Internal domain resolution applies only to VPN profiles that use an internal match domain.

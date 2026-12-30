@@ -62,4 +62,20 @@ final class ReconcilerTests: XCTestCase {
             expectedDomains: ["corp.example.test"]
         ))
     }
+
+    func testExpectedDomainMatchesExactlyIncludingWhitespace() throws {
+        let spacedConfiguration = try Configuration(
+            storeKey: "State:/Network/Service/ExampleVPN/DNS",
+            expectedServers: ["192.0.2.10", "192.0.2.11"],
+            expectedDomains: [" corp.example.test"]
+        )
+        var spacedEntry = entry
+        spacedEntry["SupplementalMatchDomains"] = [" corp.example.test", ""]
+        guard case .updated = Reconciler.reconcile(spacedEntry, configuration: spacedConfiguration) else {
+            return XCTFail("Expected update for exact domain")
+        }
+        guard case .unexpected = Reconciler.reconcile(entry, configuration: spacedConfiguration) else {
+            return XCTFail("Expected mismatch without whitespace")
+        }
+    }
 }

@@ -1,6 +1,6 @@
 # BIG-IP VPN split DNS for macOS
 
-A small LaunchDaemon watches one configured F5 BIG-IP Dynamic Store DNS entry. When the expected VPN DNS servers and corporate match domain are present, it removes empty strings from `SupplementalMatchDomains`. Other keys and nonempty domains are preserved. It does not change routes, DNS server addresses, or `/etc/resolver` files.
+A small LaunchDaemon watches one configured F5 BIG-IP Dynamic Store DNS entry. When the expected VPN DNS servers and match domains are present, it removes empty strings from `SupplementalMatchDomains`. Other keys and nonempty domains are preserved. It does not change routes, DNS server addresses, or `/etc/resolver` files.
 
 This changes VPN supplied DNS state. Obtain authorization under your organization's VPN and security policies before deployment. Install and activation are explicit; building does not install anything.
 
@@ -13,7 +13,7 @@ This changes VPN supplied DNS state. Obtain authorization under your organizatio
 
 ## Configure
 
-Copy `config.example.plist` to `config.plist` and edit the three values for your environment. `config.plist` is ignored by Git. Never commit a configuration containing private network details. `storeKey` must identify exactly one `State:/Network/Service/<service>/DNS` entry. `expectedServers` must match its `ServerAddresses` array in order. Every `expectedDomains` value must appear in `SupplementalMatchDomains`.
+Copy `config.example.plist` to `config.plist` and edit the three values for your environment. `config.plist` is ignored by Git. Never commit a configuration containing private network details. `storeKey` must identify exactly one `State:/Network/Service/<service>/DNS` entry. `expectedServers` must match its `ServerAddresses` array in order. Every `expectedDomains` value must appear in `SupplementalMatchDomains` exactly, including whitespace. These are entry validation values; the daemon preserves them rather than assigning new DNS routing.
 
 Inspect your VPN entry with `scutil` before setting these values. The example uses documentation-only names and addresses.
 
@@ -40,7 +40,7 @@ Installation copies the validated configuration with root-only permissions, the 
 
 ## Verify on an authorized VPN
 
-After connecting and reconnecting, inspect `scutil --dns`, resolve a known internal host and a local host, and inspect a public lookup with `dscacheutil -q host -a name example.com`. Compare `route -n get 1.1.1.1` before and after. Use a packet capture and your local DNS server's query log to confirm where public DNS traffic goes. Unified Logging entries use subsystem `org.splitdns.bigip`:
+After connecting and reconnecting, inspect `scutil --dns`, resolve a local host and an internal host if your VPN uses one, and inspect a public lookup with `dscacheutil -q host -a name example.com`. Compare `route -n get 1.1.1.1` before and after. Use a packet capture and your local DNS server's query log to confirm where public and local DNS traffic goes. Unified Logging entries use subsystem `org.splitdns.bigip`:
 
 ```sh
 log stream --predicate 'subsystem == "org.splitdns.bigip"'
@@ -50,4 +50,4 @@ The daemon does not itself configure local DNS. Correct public and local name re
 
 ## Limitations
 
-Unexpected entry types, server lists, or missing corporate domains are left untouched. After three successful corrections within 60 seconds, another conflict suspends further writes until the entry disappears, typically on VPN disconnect. This prevents a persistent write fight; restart the daemon only after investigating the conflict. The daemon does not poll. Live VPN reconnect, routing, and packet capture acceptance checks require an authorized environment and are not covered by unit tests.
+Unexpected entry types, server lists, or missing configured match domains are left untouched. After three successful corrections within 60 seconds, another conflict suspends further writes until the entry disappears, typically on VPN disconnect. This prevents a persistent write fight; restart the daemon only after investigating the conflict. The daemon does not poll. Live VPN reconnect, routing, and packet capture acceptance checks require an authorized environment and are not covered by unit tests.
