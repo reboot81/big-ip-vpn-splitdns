@@ -43,7 +43,8 @@ Installation copies the validated configuration with root-only permissions, the 
 After connecting and reconnecting, inspect `scutil --dns`, resolve a local host and an internal host if your VPN uses one, and inspect a public lookup with `dscacheutil -q host -a name example.com`. Compare `route -n get 1.1.1.1` before and after. Use a packet capture and your local DNS server's query log to confirm where public and local DNS traffic goes. Unified Logging entries use subsystem `org.splitdns.bigip`:
 
 ```sh
-log stream --predicate 'subsystem == "org.splitdns.bigip"'
+log stream --level info --predicate 'subsystem == "org.splitdns.bigip"'
+log show --info --last 15m --predicate 'subsystem == "org.splitdns.bigip"'
 ```
 
 The daemon does not itself configure local DNS. Correct public and local name resolution depends on the existing macOS DNS setup and VPN policy. Do not rely on `dscacheutil` alone to establish which server answered; inspect DNS traffic.
