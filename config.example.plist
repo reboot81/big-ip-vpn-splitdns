@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>storeKey</key>
+    <string>State:/Network/Service/ExampleVPN/DNS</string>
+    <key>expectedServers</key>
+    <array>
+        <string>192.0.2.10</string>
+        <string>192.0.2.11</string>
+    </array>
+    <key>expectedDomains</key>
+    <array>
+        <string>corp.example.test</string>
+    </array>
+</dict>
+</plist>
